@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin Wheel Kampanye Anti Hoaks - PASTI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient-1: #0f172a;
+            --bg-gradient-2: #1e293b;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e3a8a, var(--bg-gradient-1) 60%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 1rem;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            max-width: 720px;
+            margin-bottom: 1.5rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #60a5fa;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        h1 {
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .subtitle strong {
+            color: #38bdf8;
+        }
+
+        /* Main Layout */
+        main {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            align-items: center;
+            justify-items: center;
+            margin: auto 0;
+        }
+
+        @media (min-width: 900px) {
+            main {
+                grid-template-columns: 1.1fr 0.9fr;
+                padding: 0 1.5rem;
+            }
+        }
+
+        /* Wheel Container */
+        .wheel-section {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 88vw;
+            height: 88vw;
+            max-width: 420px;
+            max-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.5));
+        }
+
+        /* Outer decorative ring */
+        .wheel-ring {
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            border: 8px solid #334155;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.6), 0 0 0 3px rgba(255,255,255,0.1);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        canvas#wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        /* Pointer / Jarum Penunjuk */
+        .pointer {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            width: 44px;
+            height: 52px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+            transform-origin: 50% 20%;
+        }
+
+        .pointer.tick {
+            animation: pointerTick 0.12s ease-out;
+        }
+
+        @keyframes pointerTick {
+            0% { transform: translateX(-50%) rotate(0deg); }
+            50% { transform: translateX(-50%) rotate(-18deg); }
+            100% { transform: translateX(-50%) rotate(0deg); }
+        }
+
+        /* Center Spin Button */
+        .spin-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+            border: 5px solid #0f172a;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255,255,255,0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.08);
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .spin-btn:active:not(:disabled) {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+        }
+
+        .controls-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.75rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.55);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-sound {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.2s;
+        }
+
+        .btn-sound:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Info / Pillar Legend Card */
+        .info-panel {
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-header h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .score-pill {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .pillar-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .pillar-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            padding: 0.85rem;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .pillar-item:hover {
+            transform: translateX(4px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .pillar-letter {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .pillar-content h3 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .pillar-content p {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Modal Result & Challenge */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            padding: 1.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-tag {
+            display: inline-block;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            line-height: 1.25;
+        }
+
+        .modal-desc {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            line-height: 1.55;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Mini Quiz Box inside Modal */
+        .challenge-box {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 16px;
+            padding: 1.15rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .challenge-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .challenge-question {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 0.9rem;
+            line-height: 1.45;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .quiz-opt {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #f1f5f9;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-opt:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .quiz-opt.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+            color: #6ee7b7;
+            font-weight: 700;
+        }
+
+        .quiz-opt.wrong {
+            background: rgba(244, 63, 94, 0.2);
+            border-color: #f43f5e;
+            color: #fda4af;
+        }
+
+        .feedback-msg {
+            margin-top: 0.8rem;
+            font-size: 0.85rem;
+            line-height: 1.45;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback-msg.show {
+            display: block;
+        }
+
+        .feedback-msg.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #a7f3d0;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .feedback-msg.error {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fecdd3;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.35rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #0f172a;
+            border: 1px solid #38bdf8;
+            color: #f8fafc;
+            padding: 0.75rem 1.25rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="badge">🛡️ Kampanye Literasi Digital</div>
+        <h1>Roda Kampanye Anti Hoaks: PASTI</h1>
+        <p class="subtitle">Putar roda untuk menguji ketajamanmu dalam gerakan <strong>P</strong>eriksa, <strong>A</strong>mati, <strong>S</strong>aring, dan <strong>T</strong>eliti <strong>I</strong>nformasi!</p>
+    </header>
+
+    <main>
+        <!-- Bagian Kiri: Spin Wheel -->
+        <section class="wheel-section">
+            <div class="wheel-wrapper" id="wheelWrapper">
+                <!-- Jarum Penunjuk Atas -->
+                <svg class="pointer" id="wheelPointer" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 50L4 18C1.5 13.5 4.8 4 11 4H33C39.2 4 42.5 13.5 40 18L22 50Z" fill="#FACC15" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
+                    <circle cx="22" cy="15" r="5" fill="#0F172A"/>
+                </svg>
+
+                <div class="wheel-ring"></div>
+                <canvas id="wheelCanvas"></canvas>
+
+                <button class="spin-btn" id="centerSpinBtn" aria-label="Putar Roda">
+                    <span>PUTAR</span>
+                </button>
+            </div>
+
+            <div class="controls-bar">
+                <button class="btn-action" id="mainSpinBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                    Putar Roda Tantangan
+                </button>
+                <button class="btn-sound" id="soundToggleBtn" title="Aktifkan/Matikan Suara">
+                    🔊 Suara: Aktif
+                </button>
+            </div>
+        </section>
+
+        <!-- Bagian Kanan: Panduan 4 Pilar PASTI -->
+        <aside class="info-panel">
+            <div class="panel-header">
+                <h2>4 Pilar Gerakan PASTI</h2>
+                <span class="score-pill" id="scoreBadge">Skor Literasi: 0 Poin</span>
+            </div>
+
+            <div class="pillar-list">
+                <div class="pillar-item" onclick="openDirectTopic(0)">
+                    <div class="pillar-letter" style="background: #2563eb;">P</div>
+                    <div class="pillar-content">
+                        <h3>Periksa Sumber & Fakta</h3>
+                        <p>Cek kredibilitas media, penulis, serta bandingkan berita dengan situs pemeriksa fakta resmi.</p>
+                    </div>
+                </div>
+
+                <div class="pillar-item" onclick="openDirectTopic(1)">
+                    <div class="pillar-letter" style="background: #059669;">A</div>
+                    <div class="pillar-content">
+                        <h3>Amati Judul & Visual</h3>
+                        <p>Waspadai judul provokatif (clickbait), manipulasi foto/video, serta rekayasa AI (deepfake).</p>
+                    </div>
+                </div>
+
+                <div class="pillar-item" onclick="openDirectTopic(2)">
+                    <div class="pillar-letter" style="background: #d97706;">S</div>
+                    <div class="pillar-content">
+                        <h3>Saring Sebelum Sharing</h3>
+                        <p>Tahan emosi! Jangan terburu-buru meneruskan pesan berantai tanpa memastikan kebenarannya.</p>
+                    </div>
+                </div>
+
+                <div class="pillar-item" onclick="openDirectTopic(3)">
+                    <div class="pillar-letter" style="background: #e11d48;">T</div>
+                    <div class="pillar-content">
+                        <h3>Teliti Konteks & Tanggal</h3>
+                        <p>Perhatikan waktu kejadian dan lokasi asli informasi agar tidak terjebak daur ulang berita lama.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <footer>
+        Kampanye Sosial Literasi Digital &bull; Klik kartu pilar di samping atau putar roda untuk simulasi kasus nyata.
+    </footer>
+
+    <!-- Modal Hasil Putaran & Tantangan -->
+    <div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <span class="modal-tag" id="modalTag">Pilar PASTI</span>
+            <h2 class="modal-title" id="modalTitle">Judul Pilar</h2>
+            <p class="modal-desc" id="modalDesc">Deskripsi singkat mengenai pilar anti hoaks.</p>
+
+            <div class="challenge-box">
+                <div class="challenge-label">⚡ Simulasi Kasus Anti-Hoaks</div>
+                <p class="challenge-question" id="quizQuestion">Pertanyaan simulasi kasus...</p>
+                <div class="quiz-options" id="quizOptions"></div>
+                <div class="feedback-msg" id="quizFeedback"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" id="copyCampaignBtn">📋 Salin Pesan Kampanye</button>
+                <button class="btn-primary" id="closeModalBtn">Lanjut Putar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toastMsg">Pesan berhasil disalin!</div>
+
+    <script>
+        // Data 8 Segmen Roda (4 Pilar PASTI x 2 Variasi Kasus)
+        const wheelSegments = [
+            {
+                pillarIndex: 0,
+                shortLabel: "PERIKSA SUMBER",
+                color: "#2563eb",
+                badgeText: "P - PERIKSA INFORMASI",
+                title: "Periksa Kredibilitas Sumber & Situs",
+                desc: "Hoaks sering memakai domain tiruan atau mencatut nama lembaga resmi agar terlihat meyakinkan.",
+                question: "Kamu menerima tautan berhadiah kuota gratis dari situs 'promo-kemdikbud-gratis.xyz'. Apa langkah PERIKSA yang paling tepat?",
+                options: [
+                    "Langsung mengisi data diri sebelum kuota habis",
+                    "Mengecek domain resmi (.go.id) dan kanal media sosial terverifikasi instansi terkait",
+                    "Membagikan ke 5 grup WhatsApp agar tautan bisa terbuka"
+                ],
+                correctIndex: 1,
+                explanation: "Tepat! Instansi pemerintah Indonesia selalu menggunakan domain resmi '.go.id'. Domain aneh seperti '.xyz' adalah ciri kuat phishing/hoaks.",
+                shareQuote: "Saya ikut gerakan PASTI Anti Hoaks! Selalu PERIKSA alamat situs dan kredibilitas sumber sebelum percaya informasi digital. #AntiHoaks #LiterasiDigital"
+            },
+            {
+                pillarIndex: 1,
+                shortLabel: "AMATI VISUAL",
+                color: "#059669",
+                badgeText: "A - AMATI INFORMASI",
+                title: "Amati Manipulasi Foto, Video & AI",
+                desc: "Gambar atau video yang tampak nyata bisa saja hasil suntingan, rekayasa AI, atau diambil dari peristiwa lain.",
+                question: "Beredar foto bencana alam dahsyat yang diklaim baru saja terjadi di kotamu hari ini. Bagaimana cara AMATI yang efektif?",
+                options: [
+                    "Gunakan fitur Reverse Image Search (pencarian gambar terbalik) untuk melacak asal foto",
+                    "Percaya saja karena kualitas gambarnya terlihat sangat jernih",
+                    "Langsung membuat status panik di media sosial"
+                ],
+                correctIndex: 0,
+                explanation: "Benar! Pencarian gambar terbalik membantu melacak kapan dan di mana foto tersebut pertama kali diunggah di internet.",
+                shareQuote: "Jangan mudah tertipu visual! AMATI keaslian foto dan video dengan reverse image search sebelum bereaksi. #PASTI #AntiHoaks"
+            },
+            {
+                pillarIndex: 2,
+                shortLabel: "SARING DULU",
+                color: "#d97706",
+                badgeText: "S - SARING INFORMASI",
+                title: "Saring Sebelum Sharing (Tahan Emosi)",
+                desc: "Pembuat hoaks sengaja memancing rasa takut, marah, atau iba agar kamu menyebarkan pesan tanpa berpikir panjang.",
+                question: "Sebuah pesan berantai bertuliskan 'SEBARKAN KE SEMUA KONTAK! BAHAYA MENGANCAM!' masuk ke grup keluarga. Sikap SARING terbaik adalah...",
+                options: [
+                    "Meneruskan pesan dengan tambahan kata 'Tidak tahu benar atau tidak, jaga-jaga saja'",
+                    "Menghentikan rantai penyebaran dengan tidak meneruskannya sampai fakta terkonfirmasi",
+                    "Menghapus pesan tanpa peduli jika anggota keluarga lain percaya"
+                ],
+                correctIndex: 1,
+                explanation: "Hebat! Prinsip 'saring sebelum sharing' memutus mata rantai hoaks. Menulis 'jaga-jaga saja' tetap ikut menyebarkan kepanikan.",
+                shareQuote: "Stop rantai hoaks di jarimu! SARING setiap informasi yang memancing emosi sebelum menekan tombol bagikan. #SaringSebelumSharing #PASTI"
+            },
+            {
+                pillarIndex: 3,
+                shortLabel: "TELITI KONTEKS",
+                color: "#e11d48",
+                badgeText: "T - TELITI INFORMASI",
+                title: "Teliti Waktu, Lokasi & Konteks Berita",
+                desc: "Banyak disinformasi menggunakan berita asli dari tahun-tahun sebelumnya lalu dibingkai seolah terjadi saat ini.",
+                question: "Sebuah video kemacetan parah viral dengan narasi 'Demo besar hari ini melumpuhkan jalan protokol'. Apa yang harus kamu TELITI?",
+                options: [
+                    "Jumlah likes dan komentar pada unggahan tersebut",
+                    "Tanggal unggahan asli, papan nama jalan, pakaian orang, serta cuaca dalam video",
+                    "Nama akun yang memposting ulang video tersebut"
+                ],
+                correctIndex: 1,
+                explanation: "Sangat teliti! Detail kecil seperti tanggal publikasi asli dan petunjuk visual di lokasi sering membongkar daur ulang berita lama.",
+                shareQuote: "Jadilah warganet cerdas! TELITI tanggal, lokasi, dan konteks utuh sebuah berita agar tidak terjebak hoaks daur ulang. #PASTI #CekFakta"
+            },
+            {
+                pillarIndex: 0,
+                shortLabel: "CEK FAKTA",
+                color: "#1d4ed8",
+                badgeText: "P - PERIKSA INFORMASI",
+                title: "Periksa Lewat Kanal Cek Fakta Resmi",
+                desc: "Bandingkan klaim yang meragukan dengan database pemeriksa fakta seperti TurnBackHoax (Mafindo) atau CekFakta.com.",
+                question: "Klaim obat herbal dapat menyembuhkan penyakit kronis dalam 24 jam beredar luas. Langkah PERIKSA apa yang harus dilakukan?",
+                options: [
+                    "Mencari kata kunci klaim tersebut di situs pemeriksa fakta atau situs resmi Kementerian Kesehatan/BPOM",
+                    "Membeli produknya karena banyak testimoni di kolom komentar",
+                    "Bertanya di grup obrolan non-medis"
+                ],
+                correctIndex: 0,
+                explanation: "Tepat sekali! Klaim kesehatan wajib diverifikasi ke otoritas kesehatan resmi (Kemenkes/BPOM) dan kanal cek fakta tepercaya.",
+                shareQuote: "Hoaks kesehatan berbahaya bagi nyawa! Selalu PERIKSA klaim medis ke sumber otoritas resmi dan kanal Cek Fakta. #PASTI #AntiHoaks"
+            },
+            {
+                pillarIndex: 1,
+                shortLabel: "WASPADA CLICKBAIT",
+                color: "#047857",
+                badgeText: "A - AMATI INFORMASI",
+                title: "Amati Judul Sensasional & Isi Berita",
+                desc: "Judul berita sering dibuat melebih-lebihkan demi klik, sementara isi beritanya justru berbeda atau tidak mendukung judul.",
+                question: "Kamu melihat judul artikel: 'MENGEJUTKAN! Mulai Besok Aturan Baru Ini Bikin Warga Rugi Besar!'. Apa tindakan AMATI yang benar?",
+                options: [
+                    "Langsung berkomentar marah berdasarkan judulnya saja",
+                    "Membaca keseluruhan isi artikel hingga tuntas untuk melihat kesesuaian dengan judul",
+                    "Membagikan tangkapan layar judulnya saja ke status"
+                ],
+                correctIndex: 1,
+                explanation: "Benar! Membaca tuntas isi berita menghindarkan kita dari salah paham akibat judul clickbait yang provokatif.",
+                shareQuote: "Jangan cuma baca judul! AMATI dan baca isi informasi secara utuh sebelum berkomentar atau membagikan. #LiterasiDigital #PASTI"
+            },
+            {
+                pillarIndex: 2,
+                shortLabel: "INGATKAN BIJAK",
+                color: "#b45309",
+                badgeText: "S - SARING INFORMASI",
+                title: "Saring & Edukasi Lingkungan Sekitar",
+                desc: "Saat kerabat membagikan hoaks di grup, meluruskan dengan empati jauh lebih efektif daripada mempermalukan mereka.",
+                question: "Orang tua atau kerabat membagikan informasi hoaks di grup keluarga. Bagaimana cara merespons sesuai semangat SARING?",
+                options: [
+                    "Menegur dengan kasar di depan semua anggota grup",
+                    "Mengirimkan tautan klarifikasi fakta yang valid dengan bahasa yang sopan dan menghormati",
+                    "Membiarkannya saja agar tidak terjadi perdebatan"
+                ],
+                correctIndex: 1,
+                explanation: "Luar biasa! Meluruskan hoaks dengan bahasa santun dan bukti fakta membantu melindungi orang terdekat tanpa memicu konflik.",
+                shareQuote: "Lawan hoaks dengan empati dan fakta! Mari saling mengingatkan orang terdekat dengan cara yang santun. #PASTI #GerakanAntiHoaks"
+            },
+            {
+                pillarIndex: 3,
+                shortLabel: "TELITI DATA",
+                color: "#be123c",
+                badgeText: "T - TELITI INFORMASI",
+                title: "Teliti Angka, Grafik & Kutipan Tokoh",
+                desc: "Data statistik sering dipotong sebagian atau kutipan tokoh dipelintir keluar dari konteks aslinya.",
+                question: "Beredar poster kutipan tokoh terkenal yang terdengar sangat ekstrem tanpa mencantumkan sumber wawancara. Apa langkah TELITI?",
+                options: [
+                    "Mencari transkrip atau rekaman utuh pernyataan tokoh tersebut di media kredibel",
+                    "Menganggap kutipan benar karena ada foto wajah tokoh tersebut",
+                    "Menyebarkannya jika sesuai dengan pendapat pribadi kita"
+                ],
+                correctIndex: 0,
+                explanation: "Tepat! Poster kutipan sangat mudah dibuat siapa saja. Selalu teliti apakah tokoh tersebut benar-benar pernah mengucapkannya.",
+                shareQuote: "Waspada kutipan palsu! TELITI sumber wawancara dan data asli sebelum mempercayai poster kutipan viral. #PASTI #CerdasBermedia"
+            }
+        ];
+
+        // State Aplikasi
+        let currentRotation = 0;
+        let isSpinning = false;
+        let soundEnabled = true;
+        let literacyScore = 0;
+        let currentSelectedSegment = null;
+        let lastTickIndex = -1;
+
+        // DOM Elements
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const centerSpinBtn = document.getElementById('centerSpinBtn');
+        const mainSpinBtn = document.getElementById('mainSpinBtn');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const wheelPointer = document.getElementById('wheelPointer');
+        const scoreBadge = document.getElementById('scoreBadge');
+
+        // Modal Elements
+        const resultModal = document.getElementById('resultModal');
+        const modalTag = document.getElementById('modalTag');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const quizQuestion = document.getElementById('quizQuestion');
+        const quizOptions = document.getElementById('quizOptions');
+        const quizFeedback = document.getElementById('quizFeedback');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const copyCampaignBtn = document.getElementById('copyCampaignBtn');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // Web Audio API Synthesizer untuk efek suara tanpa file eksternal
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.04);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.045);
+            } catch (e) {}
+        }
+
+        function playWinSound(isCorrect = true) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const notes = isCorrect ? [523.25, 659.25, 783.99, 1046.50] : [330, 277];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.09);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + idx * 0.09);
+                    osc.stop(audioCtx.currentTime + idx * 0.09 + 0.3);
+                });
+            } catch (e) {}
+        }
+
+        // Pengaturan Ukuran & Gambar Canvas Responsif
+        function resizeCanvas() {
+            const container = document.getElementById('wheelWrapper');
+            const size = container.clientWidth;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawWheel(currentRotation);
+        }
+
+        function drawWheel(rotationRad) {
+            const size = canvas.width / (window.devicePixelRatio || 1);
+            const center = size / 2;
+            const radius = center - 6;
+            const numSegments = wheelSegments.length;
+            const arc = (2 * Math.PI) / numSegments;
+
+            ctx.clearRect(0, 0, size, size);
+
+            for (let i = 0; i < numSegments; i++) {
+                const startAngle = rotationRad + i * arc;
+                const endAngle = startAngle + arc;
+                const seg = wheelSegments[i];
+
+                // Gambar potongan juring
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = seg.color;
+                ctx.fill();
+
+                // Garis pemisah antar segmen
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = "#0f172a";
+                ctx.stroke();
+
+                // Pin titik di pinggir roda
+                const pinAngle = startAngle;
+                const pinX = center + (radius - 10) * Math.cos(pinAngle);
+                const pinY = center + (radius - 10) * Math.sin(pinAngle);
+                ctx.beginPath();
+                ctx.arc(pinX, pinY, 3.5, 0, 2 * Math.PI);
+                ctx.fillStyle = "#f8fafc";
+                ctx.fill();
+
+                // Teks label segmen
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#ffffff";
+                const fontSize = Math.max(10, Math.floor(size * 0.032));
+                ctx.font = `800 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
+                ctx.shadowColor = "rgba(0,0,0,0.45)";
+                ctx.shadowBlur = 4;
+                ctx.fillText(seg.shortLabel, radius - 22, fontSize / 3);
+                ctx.restore();
+            }
+        }
+
+        // Menentukan segmen pemenang berdasarkan jarum di posisi atas (-Math.PI / 2)
+        function getWinningIndex(rotationRad) {
+            const numSegments = wheelSegments.length;
+            const arc = (2 * Math.PI) / numSegments;
+            const pointerAngle = (3 * Math.PI) / 2; // Posisi jam 12 (270 derajat)
+            const normalizedRotation = ((rotationRad % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            const relativeAngle = ((pointerAngle - normalizedRotation) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+            return Math.floor(relativeAngle / arc) % numSegments;
+        }
+
+        // Fungsi Animasi Putar Roda
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            centerSpinBtn.disabled = true;
+            mainSpinBtn.disabled = true;
+            initAudio();
+
+            // Putaran acak antara 5 hingga 8 putaran penuh + sudut acak
+            const extraSpins = 5 + Math.random() * 3;
+            const randomOffset = Math.random() * 2 * Math.PI;
+            const totalTargetDelta = extraSpins * 2 * Math.PI + randomOffset;
+
+            const startRotation = currentRotation;
+            const targetRotation = startRotation + totalTargetDelta;
+            const duration = 4200; // 4.2 detik
+            const startTime = performance.now();
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Ease-out quintic untuk perlambatan yang realistis
+                const easeOut = 1 - Math.pow(1 - progress, 4);
+                currentRotation = startRotation + totalTargetDelta * easeOut;
+
+                drawWheel(currentRotation);
+
+                // Deteksi perpindahan segmen untuk bunyi klik & animasi jarum
+                const currentIdx = getWinningIndex(currentRotation);
+                if (currentIdx !== lastTickIndex) {
+                    lastTickIndex = currentIdx;
+                    playTickSound();
+                    wheelPointer.classList.remove('tick');
+                    void wheelPointer.offsetWidth; // trigger reflow
+                    wheelPointer.classList.add('tick');
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    centerSpinBtn.disabled = false;
+                    mainSpinBtn.disabled = false;
+                    const winnerIdx = getWinningIndex(currentRotation);
+                    playWinSound(true);
+                    setTimeout(() => showResultModal(wheelSegments[winnerIdx]), 300);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Menampilkan Modal Tantangan
+        function showResultModal(segment) {
+            currentSelectedSegment = segment;
+            modalTag.textContent = segment.badgeText;
+            modalTag.style.backgroundColor = segment.color;
+            modalTitle.textContent = segment.title;
+            modalDesc.textContent = segment.desc;
+            quizQuestion.textContent = segment.question;
+
+            // Reset kuis
+            quizOptions.innerHTML = '';
+            quizFeedback.className = 'feedback-msg';
+            quizFeedback.textContent = '';
+
+            let answered = false;
+            segment.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt';
+                btn.textContent = `${String.fromCharCode(65 + idx)}. ${optText}`;
+                btn.onclick = () => {
+                    if (answered) return;
+                    answered = true;
+
+                    const allBtns = quizOptions.querySelectorAll('.quiz-opt');
+                    allBtns.forEach((b, i) => {
+                        b.disabled = true;
+                        if (i === segment.correctIndex) {
+                            b.classList.add('correct');
+                        }
+                    });
+
+                    if (idx === segment.correctIndex) {
+                        literacyScore += 25;
+                        scoreBadge.textContent = `Skor Literasi: ${literacyScore} Poin`;
+                        quizFeedback.textContent = `✅ +25 Poin! ${segment.explanation}`;
+                        quizFeedback.classList.add('show', 'success');
+                        playWinSound(true);
+                    } else {
+                        btn.classList.add('wrong');
+                        quizFeedback.textContent = `❌ Kurang tepat. ${segment.explanation}`;
+                        quizFeedback.classList.add('show', 'error');
+                        playWinSound(false);
+                    }
+                };
+                quizOptions.appendChild(btn);
+            });
+
+            resultModal.classList.add('active');
+        }
+
+        // Membuka topik langsung jika pengguna mengklik kartu pilar di sebelah kanan
+        window.openDirectTopic = function(pillarIdx) {
+            if (isSpinning) return;
+            const matchingSegments = wheelSegments.filter(s => s.pillarIndex === pillarIdx);
+            const chosen = matchingSegments[Math.floor(Math.random() * matchingSegments.length)];
+            showResultModal(chosen);
+        };
+
+        // Menyalin pesan kampanye ke clipboard
+        function copyCampaignMessage() {
+            if (!currentSelectedSegment) return;
+            const textToCopy = currentSelectedSegment.shareQuote;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            toastMsg.textContent = "📋 Pesan kampanye siap dibagikan ke media sosial!";
+            toastMsg.classList.add('show');
+            setTimeout(() => toastMsg.classList.remove('show'), 2800);
+        }
+
+        // Event Listeners
+        centerSpinBtn.addEventListener('click', spinWheel);
+        mainSpinBtn.addEventListener('click', spinWheel);
+        canvas.addEventListener('click', spinWheel);
+
+        // Dukungan swipe/sentuh pada roda
+        let touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        canvas.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            if (Math.abs(touchEndY - touchStartY) > 20) {
+                spinWheel();
+            }
+        });
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggleBtn.textContent = soundEnabled ? "🔊 Suara: Aktif" : "🔇 Suara: Mati";
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            resultModal.classList.remove('active');
+        });
+
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) {
+                resultModal.classList.remove('active');
+            }
+        });
+
+        copyCampaignBtn.addEventListener('click', copyCampaignMessage);
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', resizeCanvas);
+    </script>
+</body>
+</html>
